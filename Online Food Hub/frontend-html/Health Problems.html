@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Health-Specific Daily Menus</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f9f9f9;
+      padding: 40px;
+      color: #333;
+    }
+    .container {
+      max-width: 750px;
+      margin: auto;
+      background: white;
+      border-radius: 10px;
+      padding: 25px 30px;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.1);
+    }
+    h1 {
+      text-align: center;
+      color: #388E3C;
+      margin-bottom: 25px;
+    }
+    select {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-bottom: 30px;
+    }
+    .meal {
+      background: #E8F5E9;
+      padding: 15px 20px;
+      border-left: 5px solid #388E3C;
+      border-radius: 5px;
+      margin-bottom: 15px;
+    }
+    .meal-time {
+      font-weight: bold;
+      font-size: 20px;
+      color: #2E7D32;
+    }
+    .meal-slot {
+      font-size: 15px;
+      color: #777;
+      margin-bottom: 5px;
+    }
+    .meal-desc {
+      font-size: 16px;
+      color: #444;
+    }
+    .back-home {
+      display:block; margin:30px auto; padding:12px 20px;
+      background:#388E3C; color:#fff; border:none;
+      border-radius:6px; font-size:16px; text-decoration:none;
+      text-align:center; width:180px;
+    }
+    .back-home:hover {background:#2E7D32;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Select Your Health Concern</h1>
+    <select id="healthProblem" onchange="showMenu()">
+      <option value="">-- Select a Problem --</option>
+      <option value="weightLoss">Weight Loss</option>
+      <option value="ironDeficiency">Iron Deficiency</option>
+      <option value="diabetes">Diabetes</option>
+      <option value="heartHealth">Heart Health</option>
+      <option value="digestion">Digestion</option>
+    </select>
+
+    <div id="menuDisplay"></div>
+  </div>
+
+  <script>
+    const menus = {
+      weightLoss: [
+        { time: "8:00 AM", meal: "Breakfast", desc: "Oatmeal porridge with banana and a few blueberries" },
+        { time: "10:30 AM", meal: "Mid-Morning Snack", desc: "Carrot sticks and kiwi juice" },
+        { time: "1:00 PM", meal: "Lunch", desc: "Steamed bottle gourd, cabbage and brown rice" },
+        { time: "4:00 PM", meal: "Afternoon Snack", desc: "Papaya slices with ABCG juice" },
+        { time: "7:00 PM", meal: "Dinner", desc: "Grilled drumsticks with barley and cucumber salad" },
+        { time: "8:30 PM", meal: "Evening", desc: "Green detox juice" }
+      ],
+      ironDeficiency: [
+        { time: "8:00 AM", meal: "Breakfast", desc: "Finger millet porridge with guava and apple slices" },
+        { time: "10:30 AM", meal: "Mid-Morning Snack", desc: "Pomegranate juice and prunes" },
+        { time: "1:00 PM", meal: "Lunch", desc: "Spinach, beetroot and potato curry with bajra roti" },
+        { time: "4:00 PM", meal: "Afternoon Snack", desc: "Orange and black urad dal porridge" },
+        { time: "7:00 PM", meal: "Dinner", desc: "Cauliflower stir-fry with barley and radish salad" },
+        { time: "8:30 PM", meal: "Evening", desc: "Carrot juice with a handful of grapes" }
+      ],
+      diabetes: [
+        { time: "8:00 AM", meal: "Breakfast", desc: "Oats with kiwi and a sprinkle of flaxseed (optional)" },
+        { time: "10:30 AM", meal: "Mid-Morning Snack", desc: "Cucumber slices with avocado juice" },
+        { time: "1:00 PM", meal: "Lunch", desc: "Bottle gourd curry, bitter gourd stir-fry and brown rice" },
+        { time: "4:00 PM", meal: "Afternoon Snack", desc: "Dragon fruit and jamun" },
+        { time: "7:00 PM", meal: "Dinner", desc: "Barley khichdi with steamed cabbage and drumsticks" },
+        { time: "8:30 PM", meal: "Evening", desc: "Green detox juice or ABCG juice" }
+      ],
+      heartHealth: [
+        { time: "8:00 AM", meal: "Breakfast", desc: "Ammae multigrain porridge with strawberries and banana" },
+        { time: "10:30 AM", meal: "Mid-Morning Snack", desc: "Avocado juice and handful of grapes" },
+        { time: "1:00 PM", meal: "Lunch", desc: "Tomato and spinach curry with brown rice and beetroot salad" },
+        { time: "4:00 PM", meal: "Afternoon Snack", desc: "Apple slices with carrot juice" },
+        { time: "7:00 PM", meal: "Dinner", desc: "Grilled cauliflower and corn stir-fry with sorghum porridge" },
+        { time: "8:30 PM", meal: "Evening", desc: "Protein smoothie with raspberries and oats" }
+      ],
+      digestion: [
+        { time: "8:00 AM", meal: "Breakfast", desc: "Yogurt with muskmelon and oats" },
+        { time: "10:30 AM", meal: "Mid-Morning Snack", desc: "Papaya and apple juice" },
+        { time: "1:00 PM", meal: "Lunch", desc: "Carrot, radish, and bottle gourd curry with finger millet roti" },
+        { time: "4:00 PM", meal: "Afternoon Snack", desc: "Watermelon and jamun" },
+        { time: "7:00 PM", meal: "Dinner", desc: "Sago porridge with steamed bitter gourd and tomatoes" },
+        { time: "8:30 PM", meal: "Evening", desc: "Peppermint or green detox juice" }
+      ]
+    };
+
+    function showMenu() {
+      const problem = document.getElementById('healthProblem').value;
+      const menuDiv = document.getElementById('menuDisplay');
+      menuDiv.innerHTML = "";
+
+      if (!problem || !menus[problem]) return;
+
+      menus[problem].forEach(item => {
+        const block = document.createElement("div");
+        block.className = "meal";
+        block.innerHTML = `
+          <div class="meal-time">${item.meal}</div>
+          <div class="meal-slot">${item.time}</div>
+          <div class="meal-desc">${item.desc}</div>
+        `;
+        menuDiv.appendChild(block);
+      });
+    }
+  </script>
+  <a href="Home.html" class="back-home">⬅ Back to Home</a>
+</body>
+</html>

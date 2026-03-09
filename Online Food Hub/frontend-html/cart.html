@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🛒 Your Cart</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background:#f8f8f8;
+      padding:20px;
+      position: relative;
+    }
+    h1 { text-align:center; color:#2E7D32; margin-bottom:30px; }
+    table { width:100%; border-collapse: collapse; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,0.1); }
+    th, td { padding:12px; text-align:center; border-bottom:1px solid #ddd; }
+    th { background:#4CAF50; color:#fff; }
+    button { padding:5px 10px; border:none; border-radius:4px; cursor:pointer; }
+    .btn-remove { background:#f44336; color:#fff; }
+    .btn-qty { background:#4CAF50; color:#fff; margin:0 5px; }
+    .total { text-align:right; margin-top:20px; font-size:18px; font-weight:bold; }
+    .back-home, .place-order {
+      display:block; margin:30px auto 10px; padding:12px 20px; color:#fff; border:none; border-radius:6px;
+      font-size:16px; text-align:center; width:180px; text-decoration:none;
+    }
+    .back-home { background:#388E3C; }
+    .back-home:hover { background:#2E7D32; }
+    .place-order { background:#388E3C; }
+    .place-order:hover { background:#2E7D32; }
+    #orderPlacedMsg { text-align:center; font-size:22px; color:#2E7D32; margin-top:30px; font-weight:bold; display:none; }
+    canvas { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; }
+  </style>
+</head>
+<body>
+
+<h1>🛒 Your Cart</h1>
+
+<table id="cartTable">
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Price (₹)</th>
+      <th>Quantity</th>
+      <th>Subtotal (₹)</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody id="cartBody"></tbody>
+</table>
+
+<div class="total" id="totalAmount"></div>
+
+<button class="place-order" onclick="placeOrder()">🛍️ Place Order</button>
+<div id="orderPlacedMsg">🎉 Order Placed Successfully!</div>
+<a href="Home.html" class="back-home">Continue Shopping</a>
+
+<canvas id="confetti-canvas"></canvas>
+
+<script>
+let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+const cartTableBody = document.getElementById('cartBody');
+const totalAmountDiv = document.getElementById('totalAmount');
+
+function renderCart() {
+  cartTableBody.innerHTML = '';
+  let total = 0;
+  cart.forEach((item, index) => {
+    const subtotal = item.price * item.quantity;
+    total += subtotal;
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${item.name}</td>
+      <td>${item.price}</td>
+      <td>
+        <button class="btn-qty" onclick="updateQuantity(${index}, -1)">-</button>
+        ${item.quantity}
+        <button class="btn-qty" onclick="updateQuantity(${index}, 1)">+</button>
+      </td>
+      <td>${subtotal}</td>
+      <td><button class="btn-remove" onclick="removeItem(${index})">Remove</button></td>
+    `;
+    cartTableBody.appendChild(row);
+  });
+  totalAmountDiv.textContent = `Total: ₹${total}`;
+}
+
+function updateQuantity(index, change) {
+  cart[index].quantity += change;
+  if(cart[index].quantity < 1) cart[index].quantity = 1;
+  localStorage.setItem('cart', JSON.stringify(cart));
+  renderCart();
+}
+
+function removeItem(index) {
+  cart.splice(index, 1);
+  localStorage.setItem('cart', JSON.stringify(cart));
+  renderCart();
+}
+
+// --- Place Order Function ---
+function placeOrder() {
+  if(cart.length === 0) {
+    alert("Your cart is empty!");
+    return;
+  }
+
+  // Load existing orders
+  let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+  // Assign delivery boy (round-robin)
+  const deliveryBoys = ["John", "Mike", "Sara", "Ravi"];
+  const assignedIndex = orders.length % deliveryBoys.length;
+  const assignedTo = deliveryBoys[assignedIndex];
+
+  // Create new order
+  const newOrder = {
+    id: Date.now(),
+    items: cart,
+    status: "Pending",
+    assignedTo,
+    date: new Date().toLocaleString()
+  };
+
+  orders.push(newOrder);
+  localStorage.setItem("orders", JSON.stringify(orders));
+
+  // Clear cart
+  localStorage.removeItem('cart');
+  cart = [];
+  renderCart();
+
+  // Show success message and confetti
+  document.getElementById('orderPlacedMsg').style.display = 'block';
+  startConfetti();
+
+  // Redirect to delivery dashboard with relative path
+  setTimeout(() => {
+    // Use relative path that works without a server
+    const dashboardPath = "deliverydashboard.html";
+    const link = document.createElement('a');
+    link.href = dashboardPath;
+    link.click();
+  }, 1500);
+}
+
+// --- Confetti Animation ---
+const canvas = document.getElementById('confetti-canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+let confetti = [];
+
+function createConfetti() {
+  for(let i=0;i<150;i++){
+    confetti.push({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height - canvas.height,
+      r: Math.random()*6+4,
+      d: Math.random()*10+10,
+      color: `hsl(${Math.random()*360}, 100%, 50%)`,
+      tilt: Math.random()*10-5,
+      tiltAngleIncrement: Math.random()*0.1+0.05,
+      tiltAngle:0
+    });
+  }
+}
+
+function drawConfetti() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  confetti.forEach(c=>{
+    ctx.beginPath();
+    ctx.fillStyle=c.color;
+    ctx.ellipse(c.x+c.tilt,c.y,c.r,c.r/2,Math.PI/4,0,2*Math.PI);
+    ctx.fill();
+  });
+  updateConfetti();
+}
+
+function updateConfetti() {
+  confetti.forEach((c,i)=>{
+    c.y += Math.cos(c.d)+2;
+    c.tiltAngle += c.tiltAngleIncrement;
+    c.tilt = Math.sin(c.tiltAngle)*15;
+    if(c.y > canvas.height){
+      confetti[i] = {...c,x:Math.random()*canvas.width,y:-20,tilt:0};
+    }
+  });
+}
+
+let confettiInterval;
+function startConfetti() {
+  createConfetti();
+  confettiInterval = setInterval(drawConfetti,20);
+  setTimeout(()=>{
+    clearInterval(confettiInterval);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    confetti=[];
+  },5000);
+}
+
+renderCart();
+</script>
+</body>
+</html>

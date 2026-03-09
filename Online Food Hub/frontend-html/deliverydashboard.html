@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🚚 Delivery Dashboard</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 0;
+    }
+
+    h2 {
+      text-align: center;
+      color: #2E7D32;
+      padding: 20px 0;
+      margin: 0;
+      background: #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    #dashboard {
+      padding: 20px;
+      max-width: 800px;
+      margin: auto;
+    }
+
+    .order-card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      margin-bottom: 25px;
+      padding: 20px;
+      transition: transform 0.2s ease;
+    }
+
+    .order-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .product-block {
+      border-bottom: 1px solid #eee;
+      padding-bottom: 15px;
+      margin-bottom: 15px;
+    }
+
+    .product-block h3 {
+      margin: 0;
+      color: #333;
+      font-size: 18px;
+    }
+
+    .product-block p {
+      margin: 4px 0;
+      color: #555;
+      font-size: 14px;
+    }
+
+    /* Timeline container */
+    .timeline {
+      position: relative;
+      margin: 20px 0;
+      padding-left: 30px;
+      border-left: 3px solid #e0e0e0;
+    }
+
+    .timeline-step {
+      position: relative;
+      margin-bottom: 15px;
+      padding-left: 10px;
+    }
+
+    .timeline-step::before {
+      content: "";
+      position: absolute;
+      left: -11px;
+      top: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ccc;
+      transition: background 0.3s ease;
+    }
+
+    .timeline-step.active::before {
+      background: #4CAF50;
+    }
+
+    .timeline-step p {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .timeline-step small {
+      color: #777;
+      font-size: 12px;
+    }
+
+    /* Buttons */
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 15px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .actions button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-cancel { background: #ef5350; color: white; }
+    .btn-replace { background: #ffeb3b; color: #333; }
+    .btn-track { background: #4CAF50; color: white; }
+    .btn-remove { background: #9E9E9E; color: white; }
+
+    .btn-cancel:hover { background: #e53935; }
+    .btn-replace:hover { background: #fdd835; }
+    .btn-track:hover { background: #43A047; }
+    .btn-remove:hover { background: #757575; }
+
+    .no-orders {
+      text-align: center;
+      font-size: 18px;
+      color: #777;
+      margin-top: 60px;
+    }
+
+    .back-home {
+      display:block; margin:30px auto; padding:12px 20px;
+      background:#388E3C; color:#fff; border:none;
+      border-radius:6px; font-size:16px; text-decoration:none;
+      text-align:center; width:180px;
+    }
+    .back-home:hover {background:#2E7D32;}
+  </style>
+</head>
+<body>
+
+  <h2>📦 Your Orders</h2>
+  <div id="dashboard"></div>
+
+  <script>
+  function renderOrders() {
+    const dashboard = document.getElementById("dashboard");
+    let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+    dashboard.innerHTML = "";
+
+    if (orders.length === 0) {
+      dashboard.innerHTML = "<p class='no-orders'>No orders placed yet.</p>";
+      return;
+    }
+
+    orders.forEach((order, index) => {
+      let items = [];
+      if (order.items && Array.isArray(order.items)) {
+        items = order.items;
+      } else if (typeof order.items === "string") {
+        try { items = JSON.parse(order.items); } catch { items = []; }
+      }
+
+      // ✅ Build product details
+      const itemHTML = items.map(it => {
+        const name = it.name || "Unknown Item";
+        const qty = it.quantity || 1;
+        const size = it.size || "N/A";
+        const cat = it.category || "General";
+
+        return `
+          <div class="product-block">
+            <h3>${name}</h3>
+            <p>${cat}</p>
+            <p>Quantity: ${qty}</p>
+            <p>Size: ${size}</p>
+          </div>
+        `;
+      }).join("");
+
+      const statuses = ["Pending", "In Transit", "Out for Delivery", "Delivered"];
+      const currentStatusIndex = statuses.findIndex(
+        s => s.toLowerCase() === order.status?.toLowerCase()
+      );
+      const activeIndex = currentStatusIndex >= 0 ? currentStatusIndex : 0;
+
+      const timelineHTML = statuses.map((s, i) => `
+        <div class="timeline-step ${i <= activeIndex ? "active" : ""}">
+          <p>${s}</p>
+          <small>${i <= activeIndex ? new Date(order.date).toLocaleDateString() : ""}</small>
+        </div>
+      `).join("");
+
+      const orderCard = document.createElement("div");
+      orderCard.className = "order-card";
+      orderCard.innerHTML = `
+        <div class="order-top">${itemHTML}</div>
+        <div class="order-info">
+          <p><strong>Status:</strong> ${order.status}</p>
+          <p><strong>Assigned to:</strong> ${order.assignedTo || "Not assigned"}</p>
+        </div>
+        <div class="timeline">${timelineHTML}</div>
+        <div class="actions">
+          <button class="btn-cancel" onclick="cancelOrder(${index})">Cancel</button>
+          <button class="btn-replace" onclick="replaceOrder(${index})">Replace</button>
+          <button class="btn-track" onclick="trackOrder(${index})">Track</button>
+          <button class="btn-remove" onclick="removeOrder(${index})">Remove</button>
+        </div>
+      `;
+
+      dashboard.appendChild(orderCard);
+    });
+  }
+
+  function cancelOrder(index) {
+    let orders = JSON.parse(localStorage.getItem("orders")) || [];
+    if (!orders[index]) return;
+    if (orders[index].status === "Cancelled") return alert("❌ Already cancelled.");
+
+    orders[index].status = "Cancelled";
+    localStorage.setItem("orders", JSON.stringify(orders));
+    renderOrders();
+    alert("✅ Order cancelled successfully.");
+  }
+
+  function replaceOrder(index) {
+    // ✅ Redirect to home page
+    window.location.href = "Home.html";
+  }
+
+  function trackOrder(index) {
+    let orders = JSON.parse(localStorage.getItem("orders")) || [];
+    if (!orders[index]) return;
+    alert(`📦 Tracking order ${orders[index].id}\nCurrent status: ${orders[index].status}`);
+  }
+
+  function removeOrder(index) {
+    let orders = JSON.parse(localStorage.getItem("orders")) || [];
+    if (!orders[index]) return;
+    if (!confirm("🗑️ Are you sure you want to remove this order?")) return;
+    
+    orders.splice(index, 1);
+    localStorage.setItem("orders", JSON.stringify(orders));
+    renderOrders();
+  }
+
+  renderOrders();
+  </script>
+
+  <a href="Home.html" class="back-home">⬅ Back to Home</a>
+
+</body>
+</html>
+

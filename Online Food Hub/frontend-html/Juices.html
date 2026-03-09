@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Juices</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f8f8f8;
+      padding: 20px;
+    }
+
+    /* Top bar with heading + search + cart */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .top-bar h1 {
+      margin: 0;
+      text-align: center;
+      flex: 1;
+      font-size: 28px;
+    }
+
+    #searchBar {
+      padding: 8px 12px;
+      width: 220px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+      margin-right: 20px;
+    }
+
+    /* Cart styling */
+    .cart-container {
+      position: relative;
+      font-size: 28px;
+      cursor: pointer;
+    }
+
+    #cart-count {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      background: red;
+      color: white;
+      border-radius: 50%;
+      padding: 2px 6px;
+      font-size: 14px;
+    }
+
+    /* "Added to Cart" blaster message */
+    .added-msg {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: #4CAF50;
+      color: white;
+      padding: 25px 40px;
+      font-size: 24px;
+      border-radius: 12px;
+      box-shadow: 0 0 20px #4CAF50, 0 0 40px #4CAF50, 0 0 60px #4CAF50;
+      opacity: 0;
+      z-index: 1000;
+      text-align: center;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .blaster-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+    }
+
+    .blaster {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: yellow;
+      border-radius: 50%;
+      opacity: 0.8;
+      animation: blast 1.6s ease-out forwards;
+    }
+
+    @keyframes blast {
+      0% { transform: translate(0,0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--x), var(--y)) scale(0); opacity: 0; }
+    }
+
+    @keyframes blaster-box {
+      0% { transform: translate(-50%, -50%) scale(0); opacity:0; }
+      40% { transform: translate(-50%, -50%) scale(1.3); opacity:1; }
+      80% { transform: translate(-50%, -50%) scale(1.1); opacity:1; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity:0; }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr); 
+      gap: 20px;
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      background: #fff;
+      text-align: center;
+      transition: transform 0.3s;
+    }
+
+    .card:hover { transform: scale(1.05); }
+    .card img {
+      width: 100%;
+      height: 220px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 12px;
+      transition: all 0.4s ease;
+    }
+    .card:hover img { filter: blur(4px) brightness(70%); }
+
+    .overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 15px;
+      color: #fff;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .card:hover .overlay { opacity: 1; }
+    .card h3 { margin: 10px 0 5px; }
+    .price { color: #2E7D32; font-weight: bold; }
+    .btn {
+      margin: 10px 0;
+      padding: 10px 15px;
+      background: #FF9800;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn:hover { background: #e68900; }
+
+    .back-home {
+      display:block; margin:30px auto; padding:12px 20px;
+      background:#388E3C; color:#fff; border:none;
+      border-radius:6px; font-size:16px; text-decoration:none;
+      text-align:center; width:180px;
+    }
+    .back-home:hover {background:#2E7D32;}
+  </style>
+</head>
+<body>
+
+  <!-- Heading + Search Bar + Cart -->
+  <div class="top-bar">
+    <h1>🥤 Organic Juices</h1>
+    <input type="text" id="searchBar" placeholder="Search Juices...">
+    <div class="cart-container" onclick="goToCart()">
+      🛒 <span id="cart-count">0</span>
+    </div>
+  </div>
+
+  <!-- "Added to Cart" message -->
+  <div id="addedMsg" class="added-msg">
+    ✅ Added to Cart!
+    <div class="blaster-container"></div>
+  </div>
+
+  <!-- Juice Items -->
+  <div id="juiceItems" class="grid">
+
+    <!-- Example for Carrot Juice -->
+<div class="card" data-name="Carrot Juice" data-price="50">
+  <img src="images/carrot_juice.png" alt="Carrot Juice">
+  <div class="overlay">
+    <p>🥕 Rich in Vitamin A & Beta-Carotene</p>
+    <p>✅ Good for eyesight & skin</p>
+    <p>🔥 Calories: ~80 per glass</p>
+  </div>
+  <h3>Carrot Juice</h3>
+  <p class="price">₹50 / glass</p>
+  <button class="btn">Add to Cart</button>
+</div>
+
+
+    <!-- Orange Juice -->
+    <div class="card" data-name="Orange Juice" data-price="60">
+      <img src="images/orange_juice.png" alt="Orange Juice">
+      <div class="overlay">
+        <p>🍊 Rich in Vitamin C</p>
+        <p>✅ Boosts immunity</p>
+        <p>🔥 Calories: ~110 per glass</p>
+      </div>
+      <h3>Orange Juice</h3>
+      <p class="price">₹60 / glass</p>
+      <button class="btn">Add to Cart</button>
+    </div>
+
+    <!-- Avocado Juice -->
+    <div class="card" data-name="Avacado Juice" data-price="100">
+      <img src="images/avocado_juice.jpg" alt="Avacado Juice">
+      <div class="overlay">
+        <p>🥑 Rich in potassium, Vitamin K, Vitamin E</p>
+        <p>✅ Supports absorption of fat-soluble vitamins,<br>boosts heart health</p>
+        <p>🔥 Calories: ~200-300 per glass</p>
+      </div>
+      <h3>Avocado Juice</h3>
+      <p class="price">₹100 / glass</p>
+      <button class="btn">Add to Cart</button>
+    </div>
+
+    <!-- Kiwi Juice -->
+    <div class="card" data-name="Kiwi Juice" data-price="100">
+      <img src="images/kiwi_juice.jpg" alt="Kiwi Juice">
+      <div class="overlay">
+        <p>🥝 Rich in Fiber, Antioxidants</p>
+        <p>✅ Supports skin health</p>
+        <p>🔥 Calories: ~60-80 per glass</p>
+      </div>
+      <h3>Kiwi Juice</h3>
+      <p class="price">₹100 / glass</p>
+      <button class="btn">Add to Cart</button>
+    </div>
+
+
+    <!-- Pomegranate Juice -->
+    <div class="card" data-name="Pomegranate Juice" data-price="60">
+      <img src="images/pomegranate_juice.jpg" alt="Pomegranate Juice">
+      <div class="overlay">
+        <p>🍎 Rich in Vitamin C, Vitamin K</p>
+        <p>✅ Supports heart health & immunity</p>
+        <p>🔥 Calories: ~130-160 per glass</p>
+      </div>
+      <h3>Pomegranate Juice</h3>
+      <p class="price">₹60 / glass</p>
+      <button class="btn">Add to Cart</button>
+    </div>
+
+    <!-- Apple Juice -->
+    <div class="card" data-name="Apple Juice" data-price="60">
+      <img src="images/apple_juice.jpg" alt="Apple Juice">
+      <div class="overlay">
+        <p>🍏 Rich in Vitamin C, antioxidants, potassium</p>
+        <p>✅ Boosts hydration & quick energy</p>
+        <p>🔥 Calories: ~110-120 per glass</p>
+      </div>
+      <h3>Apple Juice</h3>
+      <p class="price">₹60 / glass</p>
+      <button class="btn">Add to Cart</button>
+    </div>
+
+    <!-- Protein Smoothie -->
+    <div class="card" data-name="ProteinSmoothie" data-price="90">
+      <img src="images/protein_smoothie.png" alt="Protein Smoothie">
+      <div class="overlay">
+        <p>💪 Rich in Protein, Fiber, Healthy Fats, Vitamins</p>
+        <p>✅ Boosts muscle recovery & energy</p>
+        <p>🔥 Calories: ~250-400 per glass</p>
+      </div>
+      <h3>Protein Smoothie</h3>
+      <p class="price">₹90 / glass</p>
+      <button class="btn">Add to Cart</button>
+    </div>
+
+    <!-- ABCG Juice -->
+    <div class="card" data-name="ABCG Juice" data-price="85">
+      <img src="images/abcg_juice.png" alt="ABCG Juice">
+      <div class="overlay">
+        <p>🍹 Rich in Vitamins, Antioxidants, Nitrates</p>
+        <p>✅ Boosts athletic performance & immunity</p>
+        <p>🔥 Calories: ~100-150 per glass</p>
+      </div>
+      <h3>ABCG Juice</h3>
+      <p class="price">₹85 / glass</p>
+      <button class="btn">Add to Cart</button>
+    </div>
+
+<!-- Beetroot Juice -->
+    <div class="card" data-name="Beetroot Juice" data-price="45">
+      <img src="images/beetroot_juice.png" alt="Beetroot Juice">
+      <div class="overlay">
+        <p>🫀 Rich in Nitrates</p>
+        <p>✅ Boosts stamina & blood flow</p>
+        <p>🔥 Calories: ~100 per glass</p>
+      </div>
+      <h3>Beetroot Juice</h3>
+      <p class="price">₹45 / glass</p>
+      <button class="btn">Add to Cart</button>
+    </div>
+
+    <!-- Green Detox Juice -->
+    <div class="card" data-name="Green Detox Juice" data-price="75">
+      <img src="images/green_detox_juice.png" alt="Green Detox Juice">
+      <div class="overlay">
+        <p>🥒 Rich in minerals & hydrating electrolytes</p>
+        <p>✅ Boosts hydration, immunity & energy</p>
+        <p>🔥 Calories: ~30-50 per glass</p>
+      </div>
+      <h3>Green Detox Juice</h3>
+      <p class="price">₹75 / glass</p>
+      <button class="btn">Add to Cart</button>
+    </div>
+
+</div> <!-- grid -->
+
+  <a href="Home.html" class="back-home">⬅ Back to Home</a>
+
+  <script>
+    // Load cart count from localStorage
+    let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    let cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const cartDisplay = document.getElementById("cart-count");
+    cartDisplay.textContent = cartCount;
+
+    // Search Functionality
+    document.getElementById("searchBar").addEventListener("keyup", function() {
+      let filter = this.value.toLowerCase();
+      let items = document.querySelectorAll(".card");
+      items.forEach(item => {
+        let text = item.dataset.name.toLowerCase();
+        item.style.display = text.includes(filter) ? "block" : "none";
+      });
+    });
+
+    // Add to Cart with localStorage & blaster
+    const buttons = document.querySelectorAll(".btn");
+    const addedMsg = document.getElementById("addedMsg");
+    const blasterContainer = addedMsg.querySelector(".blaster-container");
+
+    buttons.forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        const card = e.target.closest('.card');
+        const name = card.dataset.name;
+        const price = parseInt(card.dataset.price);
+
+        // Get cart from localStorage
+        let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        const existing = cart.find(item => item.name === name);
+        if (existing) existing.quantity += 1;
+        else cart.push({name, price, quantity:1});
+        localStorage.setItem('cart', JSON.stringify(cart));
+
+        // Update cart count
+        cartCount++;
+        cartDisplay.textContent = cartCount;
+
+        // Animate green box
+        addedMsg.style.animation = 'none';
+        void addedMsg.offsetWidth; // trigger reflow
+        addedMsg.style.animation = 'blaster-box 2.0s ease forwards';
+
+        // Clear old blasters
+        blasterContainer.innerHTML = '';
+
+        // Generate 10 sparks
+        for (let i = 0; i < 10; i++) {
+          const blaster = document.createElement('div');
+          blaster.classList.add('blaster');
+          const angle = Math.random() * 2 * Math.PI;
+          const distance = 50 + Math.random() * 30;
+          const x = Math.cos(angle) * distance + 'px';
+          const y = Math.sin(angle) * distance + 'px';
+          blaster.style.setProperty('--x', x);
+          blaster.style.setProperty('--y', y);
+          blasterContainer.appendChild(blaster);
+        }
+      });
+    });
+
+    function goToCart() {
+      window.location.href = "cart.html";
+    }
+  </script>
+
+</body>
+</html>

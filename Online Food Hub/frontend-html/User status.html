@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Your Order Status</title>
+  <style>
+    body { font-family: Arial; background: #f0f0f0; padding: 20px; }
+    .box { max-width: 500px; margin: auto; background: white; padding: 20px; border-radius: 8px; }
+    h2 { text-align: center; }
+    .info { margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+
+  <div class="box">
+    <h2>Your Order Status</h2>
+    <div id="statusInfo"></div>
+  </div>
+
+  <script>
+    const order = JSON.parse(localStorage.getItem("userOrder"));
+    const statusInfo = document.getElementById("statusInfo");
+
+    if (!order) {
+      statusInfo.innerHTML = "<p>No active order found.</p>";
+    } else {
+      let deliveryTime = "Not delivered yet";
+      if (order.delivered) {
+        const start = new Date(order.collectedTime);
+        const end = new Date(order.deliveredTime);
+        const seconds = Math.floor((end - start) / 1000);
+        const min = Math.floor(seconds / 60);
+        const sec = seconds % 60;
+        deliveryTime = `${min} min ${sec} sec`;
+      }
+
+      statusInfo.innerHTML = `
+        <div class="info"><strong>Name:</strong> ${order.user}</div>
+        <div class="info"><strong>Food:</strong> ${order.item}</div>
+        <div class="info"><strong>Delivery Boy:</strong> ${order.deliveryBoy}</div>
+        <div class="info"><strong>Status:</strong> ${order.status}</div>
+        <div class="info"><strong>Time Taken:</strong> ${deliveryTime}</div>
+      `;
+    }
+  </script>
+
+</body>
+</html>
